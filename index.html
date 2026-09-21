@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MLB expansion sandbox</title>
+<meta name="description" content="37 candidate MLB expansion markets scored and ranked, plus six realignment drafts from 32 to 50 teams. By John Owens (@BaseballPoli).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MLB expansion sandbox">
+<meta property="og:description" content="37 candidate markets scored and ranked, plus six realignment drafts from 32 to 50 teams.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="@BaseballPoli">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚾</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#ECEFE9;--panel:#FFFFFF;--ink:#15231C;--muted:#56665E;--line:rgba(21,35,28,.15);
+--board:#1F4A37;--deep:#12301F;--slat:#F2F0E6;--dim:rgba(242,240,230,.68);
+--pole:#F2C230;--pole-ink:#1E1B0C;--moved:#8CC4EE;
+--ok:#2E7D4F;--warn:#A8701A;--bad:#B23A3A;--heat:46,125,79;
+--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+--text:"Libre Franklin","Franklin Gothic Book","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1712;--panel:#14221B;--ink:#E3EAE5;--muted:#9BAEA4;--line:rgba(227,234,229,.14);--board:#1D4633;--deep:#0E2519;--ok:#5DBB82;--warn:#E2A64B;--bad:#E57373;--heat:93,187,130;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D1712;--panel:#14221B;--ink:#E3EAE5;--muted:#9BAEA4;--line:rgba(227,234,229,.14);--board:#1D4633;--deep:#0E2519;--ok:#5DBB82;--warn:#E2A64B;--bad:#E57373;--heat:93,187,130;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--text)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.board{background:var(--board);color:var(--slat);padding:24px 0 22px}
+h1{font:800 clamp(2.6rem,11vw,4.8rem)/.9 var(--display);margin:0 0 12px}
+.sub{margin:0;max-width:56ch;color:var(--dim)}
+.credit{margin:0 0 12px;font-size:.9rem;color:var(--dim)}.credit strong{color:var(--slat)}.credit a,footer a{color:inherit;font-weight:700;text-decoration-color:var(--pole);text-underline-offset:3px}
+.ls{display:flex;gap:3px;background:var(--deep);padding:3px;border-radius:5px;margin-top:18px;max-width:720px}
+.ls-labels,.ls-col{display:grid;grid-template-rows:auto auto auto;gap:3px}
+.ls-labels{flex:0 0 3.4rem}
+.ls-labels span{display:flex;align-items:center;padding:0 6px;background:var(--board);color:var(--dim);font-size:.72rem}
+.ls-col{flex:1 1 0;min-width:0;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.ls-col span{display:block;background:var(--board);color:var(--slat);text-align:center;padding:4px 1px;line-height:1.1}
+.ls-col span:nth-child(1){font:700 1rem var(--display);color:var(--dim)}
+.ls-col span:nth-child(2){font:800 clamp(1.4rem,6vw,2rem) var(--display)}
+.ls-col span:nth-child(3){font-size:.68rem;color:var(--dim);white-space:nowrap}
+.ls-col:hover span{background:#285a44}
+.ls-col[aria-current="true"] span:nth-child(2){color:var(--pole)}
+.ls-col[aria-current="true"] span:nth-child(1){color:var(--pole)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pole);outline-offset:2px}
+main{padding-bottom:40px}
+h2{font:800 clamp(1.9rem,6vw,2.6rem)/1 var(--display);margin:40px 0 10px}
+.lede{max-width:70ch;margin:0 0 14px}
+.fine{font-size:.84rem;color:var(--muted);max-width:75ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:7px 11px;font:500 .88rem var(--text);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--board);color:var(--slat)}
+select{font:500 .88rem var(--text);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+details.weights{margin:12px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 14px}
+details.weights summary{cursor:pointer;padding:11px 0;font-weight:700}
+.wgrid{display:grid;gap:8px 28px;padding:2px 0 14px}
+@media (min-width:700px){.wgrid{grid-template-columns:1fr 1fr}}
+.wgroup h3{font:700 1.2rem var(--display);margin:4px 0 6px}
+.wrow{display:grid;grid-template-columns:9.2rem 1fr 2rem;align-items:center;gap:10px;font-size:.88rem;margin:4px 0}
+.wrow input{width:100%;accent-color:var(--ok)}
+.wrow output{text-align:right;font-variant-numeric:tabular-nums}
+.btn{font:500 .88rem var(--text);padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin-top:8px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel);-webkit-overflow-scrolling:touch}
+table.tbl{border-collapse:separate;border-spacing:0;min-width:1160px;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+.tbl thead th{vertical-align:bottom;background:var(--panel)}
+.tbl thead th button{all:unset;cursor:pointer;display:block;font-weight:700;line-height:1.2}
+.tbl thead th button:focus-visible{outline:3px solid var(--pole)}
+.tbl .hint{display:block;font-weight:400;font-size:.7rem;color:var(--muted);margin-top:2px}
+.tbl tr>:first-child{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;white-space:normal;min-width:9.6rem;max-width:11rem;box-shadow:1px 0 0 var(--line)}
+.tbl thead tr>:first-child{z-index:2}
+.city{all:unset;cursor:pointer;display:block;line-height:1.25}
+.city:focus-visible{outline:3px solid var(--pole)}
+.rk{font:700 1rem var(--display);color:var(--muted);margin-right:6px}
+.nm{font-weight:700}
+.pl{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.tag{display:inline-block;margin-left:6px;font-size:.66rem;font-weight:700;padding:0 5px;border-radius:3px;background:var(--pole);color:var(--pole-ink);vertical-align:1px}
+td.score{font:800 1.15rem var(--display)}
+tr.detail td{position:static;text-align:left;white-space:normal;background:var(--bg);box-shadow:none}
+tr.detail td>div{position:sticky;left:8px;max-width:min(640px,calc(100vw - 64px))}
+tr.detail p{margin:4px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.tabs button{flex:0 0 auto;font:700 1.05rem var(--display);padding:6px 12px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--board);border-color:var(--board);color:var(--pole)}
+.dhead h3{font:800 clamp(2rem,7vw,2.8rem)/1 var(--display);margin:16px 0 2px}
+.dhead .layout{margin:0 0 10px;color:var(--muted);font-size:.9rem}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.pick{background:var(--pole);color:var(--pole-ink);border-radius:3px;padding:2px 8px;font:700 1rem var(--display)}
+.pick small{font:500 .72rem var(--text);margin-left:4px;opacity:.8}
+.leagues{display:grid;gap:22px;margin-top:18px}
+@media (min-width:860px){.leagues{grid-template-columns:1fr 1fr}}
+.league h4{font:800 1.5rem var(--display);margin:0 0 8px}
+.divgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.divcard{background:var(--board);border-radius:5px;padding:6px 6px 7px}
+.divcard h5{margin:0 2px 3px;font:700 1rem var(--display);color:var(--dim)}
+.team{display:block;background:var(--deep);color:var(--slat);font:700 1.08rem/1.3 var(--display);padding:3px 8px;border-radius:2px;margin-top:3px}
+.team.new{background:var(--pole);color:var(--pole-ink)}
+.team.moved{box-shadow:inset 5px 0 0 var(--moved);padding-left:12px}
+.team small{font:500 .66rem var(--text);opacity:.78;margin-left:5px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.cols2{display:grid;gap:4px 28px;margin-top:22px}
+@media (min-width:860px){.cols2{grid-template-columns:1fr 1fr}}
+.cols2 h4{font:800 1.3rem var(--display);margin:6px 0 4px}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{display:grid;grid-template-columns:1.5rem 1fr;gap:2px;font-size:.9rem;margin:3px 0}
+.mk{font-weight:700;text-align:center}
+.mk.ok{color:var(--ok)}.mk.part{color:var(--warn)}.mk.bad{color:var(--bad)}.mk.na{color:var(--muted)}
+.soft .lab{color:var(--muted)}
+.notes{margin:4px 0 0;padding-left:1.1rem}
+.notes li{margin:6px 0;max-width:72ch}
+.moves{font-size:.9rem;margin:10px 0 0}
+#method p{max-width:72ch}
+footer{padding:0 16px 32px}
+.tip{border:1px solid var(--line);border-left:5px solid var(--pole);border-radius:6px;background:var(--panel);padding:14px 16px;max-width:72ch}
+.tip p{margin:0 0 9px}.tip a{color:inherit;text-decoration-color:var(--pole);text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="board">
+  <div class="wrap">
+    <h1>MLB expansion sandbox</h1>
+    <p class="credit"><strong>Made by John Owens</strong> for baseball nerd usage only &middot; <a href="https://twitter.com/BaseballPoli" target="_blank" rel="noopener">@BaseballPoli</a> on Twitter and <a href="https://bsky.app/profile/baseballpoli.bsky.social" target="_blank" rel="noopener">Bluesky</a> &middot; <a href="https://venmo.com/u/JRROh" target="_blank" rel="noopener">buy me a coffee on Venmo</a></p>
+    <p class="sub">Thirty-seven candidate markets scored and ranked, and six ways to grow the league from 30 clubs to 50. Tap a column to open that draft.</p>
+    <div class="ls" id="ls">
+      <div class="ls-labels" aria-hidden="true"><span>Adds</span><span>Clubs</span><span>Layout</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="cities">
+    <h2>Candidate cities</h2>
+    <p class="lede">Ratings run 1–10, higher is better, except the two capture columns, where a high number means the fans are already spoken for. Region is the broad catchment: the combined metro area plus nearby cities without a closer club. Core is the city plus its contiguous inner ring. Tap a city for notes.</p>
+    <div class="controls">
+      <select id="region" aria-label="Region">
+        <option value="all">All regions</option>
+        <option>U.S.</option><option>Canada</option><option>Mexico</option>
+        <option>Caribbean &amp; Latin America</option><option>Europe</option><option>Asia</option>
+      </select>
+    </div>
+    <details class="weights">
+      <summary>Adjust weights</summary>
+      <div class="wgrid" id="wgrid"></div>
+    </details>
+    <div class="tablewrap"><table class="tbl" id="tbl"><thead></thead><tbody></tbody></table></div>
+    <p class="fine">Populations are rounded 2020–2024 estimates in millions. Ratings are judgment calls, not measurements.</p>
+  </section>
+
+  <section id="drafts">
+    <h2>Alignment drafts</h2>
+    <p class="lede">Each draft starts from today’s 30 clubs with the Athletics counted as Las Vegas. Yellow slats are new clubs; a blue edge marks a club that changed leagues. The rule check runs automatically.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Drafts"></div>
+    <div id="draft"></div>
+  </section>
+
+  <section id="method">
+    <h2>How the score works</h2>
+    <p><b>Market</b> is a weighted average of eight demand inputs: region population, core population, density and transit, baseball culture, unclaimed fandom, open sports calendar, wealth and growth.</p>
+    <p><b>Fit</b> is a weighted average of travel, climate and feasibility.</p>
+    <p><b>Score</b> is the square root of Market × Fit. The geometric mean punishes a weak link: a great market that can’t be reached or built in shouldn’t score like a good one.</p>
+    <p>Region population is divided among the top-level clubs already there (MLB, NPB, KBO, CPBL), then log-scaled so 1M scores 0 and 30M scores 10. Tokyo’s 37M, split six ways, counts as about 6M. Core population is log-scaled from 0.5M (0) to 10M (10).</p>
+    <p>Unclaimed fandom is baseball culture times the share not already attached to an MLB club, so a place with no baseball gets no credit for having no Dodgers fans. Open sports calendar is 11 minus other-sports capture.</p>
+  </section>
+  <section id="tip">
+    <h2>Tip jar</h2>
+    <div class="tip">
+      <p>If you like this work, you can <a href="https://venmo.com/u/JRROh" target="_blank" rel="noopener"><strong>buy me a coffee on Venmo</strong></a>.
+         Where it goes, in order: subscriptions to the tools this is built on, then coffee
+         while I work on silly baseball nerd projects.</p>
+      <p style="margin-bottom:0">Nobody owes me anything. The page is free and stays free.</p>
+    </div>
+  </section>
+</main>
+<footer class="wrap fine">Made by John Owens &middot; <a href="https://twitter.com/BaseballPoli" target="_blank" rel="noopener">@BaseballPoli</a> on Twitter and <a href="https://bsky.app/profile/baseballpoli.bsky.social" target="_blank" rel="noopener">Bluesky</a>. September 2026. The ratings are opinions and the drafts are sketches; move the weights to argue with them. Not affiliated with MLB.<br><br><b>A note on names:</b> Atlanta’s club appears here only as “Atlanta.” The team needs a new name, and until it has one, the current one isn’t used on this page.</footer>
+
+<script>
+const DATA=[
+{id:'NYC3',name:'Brooklyn (New York III)',place:'New York',region:'U.S.',core:8.5,reg:22,n:2,dens:10,cult:9,mlb:8,oth:9,trav:8,wealth:10,clim:7,grow:3,feas:2,note:'Brooklyn on its own would be one of the four largest U.S. cities. Land costs plus Yankees and Mets territorial rights make it the hardest build on the board.'},
+{id:'LA3',name:'Los Angeles III',place:'California',region:'U.S.',core:9.7,reg:18.3,n:2,dens:5,cult:8,mlb:7,oth:8,trav:7,wealth:8,clim:10,grow:2,feas:3,note:'The model loves it; two sets of territorial rights hate it. The Inland Empire (about 4.7M people) is the underserved sub-market.'},
+{id:'RAL',name:'Raleigh–Durham',place:'North Carolina',region:'U.S.',core:1.2,reg:3.2,n:0,dens:3,cult:7,mlb:5,oth:6,trav:8,wealth:8,clim:6,grow:9,feas:5,note:'College-baseball hotbed (NC State, UNC, Duke, the Durham Bulls) in a rich, fast-growing Triangle. Hurricanes owner Tom Dundon is now pitching it. Atlanta broadcasts shaped the local fandom.'},
+{id:'NSH',name:'Nashville',place:'Tennessee',region:'U.S.',core:0.72,reg:2.8,n:0,dens:2,cult:6,mlb:6,oth:6,trav:9,wealth:7,clim:5,grow:9,feas:7,note:'Organized bid group, a tourism engine and a corporate-relocation boom. Small core county and essentially no rail transit.'},
+{id:'SLC',name:'Salt Lake City',place:'Utah',region:'U.S.',core:1.2,reg:2.9,n:0,dens:5,cult:5,mlb:3,oth:6,trav:5,wealth:7,clim:6,grow:8,feas:9,note:'The most shovel-ready bid in the country: a Miller-family group, a downtown-adjacent site and state-backed financing. About 4,200 ft of altitude.'},
+{id:'CLT',name:'Charlotte',place:'North Carolina',region:'U.S.',core:1.2,reg:3.8,n:0,dens:4,cult:6,mlb:6,oth:6,trav:8,wealth:7,clim:6,grow:9,feas:5,note:'Banking-HQ corporate base and one of the best-drawing AAA clubs. Deep Atlanta country, and a Raleigh club would split the Carolinas with it.'},
+{id:'MEX',name:'Mexico City',place:'Mexico',region:'Mexico',core:9.2,reg:22,n:0,dens:8,cult:7,mlb:3,oth:9,trav:5,wealth:4,clim:5,grow:4,feas:4,note:'Enormous market with a Dodgers-heavy MLB following. 7,350 ft of altitude, a 20k-seat park, peso risk, and Liga MX plus the Diablos Rojos as competition.'},
+{id:'MTY',name:'Monterrey',place:'Nuevo León',region:'Mexico',core:2.6,reg:7,n:0,dens:4,cult:9,mlb:3,oth:8,trav:6,wealth:5,clim:3,grow:7,feas:5,note:'Mexico’s baseball capital and its richest business class; it has already hosted MLB regular-season games. Brutal summer heat, and Rayados and Tigres own the city.'},
+{id:'OAK',name:'Oakland (East Bay)',place:'California',region:'U.S.',core:1.65,reg:9.1,n:1,dens:7,cult:7,mlb:5,oth:5,trav:6,wealth:10,clim:8,grow:3,feas:3,note:'A wealthy region full of baseball-homeless A’s fans; the indie Oakland Ballers show the demand. No stadium path and a city budget crisis.'},
+{id:'MTL',name:'Montreal',place:'Québec',region:'Canada',core:2.0,reg:4.6,n:0,dens:8,cult:6,mlb:4,oth:7,trav:7,wealth:6,clim:4,grow:5,feas:5,note:'Largest metro of any clean-slate candidate, Expos nostalgia and a Bronfman-led group. Needs a roof, and the Canadiens own the spring.'},
+{id:'HOU2',name:'Houston II',place:'Texas',region:'U.S.',core:5.0,reg:8.2,n:1,dens:3,cult:7,mlb:5,oth:6,trav:7,wealth:7,clim:2,grow:8,feas:4,note:'The fourth-largest U.S. city, with a huge Latino baseball base. Needs a roof and a territorial settlement with the Astros.'},
+{id:'SAC',name:'Sacramento',place:'California',region:'U.S.',core:1.6,reg:3.0,n:0,dens:4,cult:6,mlb:7,oth:4,trav:6,wealth:6,clim:7,grow:6,feas:5,note:'The A’s tenant through 2027, so a live test market. Giants-heavy, and it would split the orphaned-A’s pool with any new Oakland club.'},
+{id:'IND',name:'Indianapolis',place:'Indiana',region:'U.S.',core:0.98,reg:2.7,n:0,dens:3,cult:5,mlb:6,oth:7,trav:9,wealth:6,clim:6,grow:6,feas:5,note:'Dead-center geography and a city that builds venues well. A Colts-and-Pacers town with modest baseball intensity.'},
+{id:'CMH',name:'Columbus',place:'Ohio',region:'U.S.',core:1.35,reg:2.6,n:0,dens:3,cult:5,mlb:6,oth:7,trav:9,wealth:6,clim:6,grow:7,feas:4,note:'Sits on the line between Reds and Guardians fans. Ohio State football and the Crew take a lot of oxygen; the Clippers draw well.'},
+{id:'POR',name:'Portland',place:'Oregon',region:'U.S.',core:0.8,reg:3.3,n:0,dens:6,cult:5,mlb:4,oth:6,trav:6,wealth:7,clim:5,grow:5,feas:6,note:'The Cascadia rivalry with Seattle. Held back by a small core county, Mariners TV reach, a thin baseball base, and April–June rain that calls for a roof.'},
+{id:'AUS',name:'Austin',place:'Texas',region:'U.S.',core:1.35,reg:3.3,n:0,dens:3,cult:6,mlb:5,oth:6,trav:7,wealth:8,clim:3,grow:10,feas:4,note:'Fastest growth on the board, Longhorns baseball and real money. Austin FC overlaps the whole season; heat and land costs.'},
+{id:'YVR',name:'Vancouver',place:'British Columbia',region:'Canada',core:1.4,reg:3.5,n:0,dens:8,cult:5,mlb:5,oth:7,trav:5,wealth:7,clim:6,grow:7,feas:4,note:'Completes a Seattle–Portland triangle, and Manfred has named it as viable. Brutal land costs; the Canucks and Whitecaps overlap.'},
+{id:'OMA',name:'Omaha–Lincoln',place:'Nebraska',region:'U.S.',core:0.59,reg:1.5,n:0,dens:2,cult:8,mlb:5,oth:4,trav:7,wealth:7,clim:5,grow:6,feas:4,note:'The College World Series town, with Schwab Field as a ready interim park. It would be MLB’s smallest market by a wide margin.'},
+{id:'SDQ',name:'Santo Domingo',place:'Dominican Republic',region:'Caribbean & Latin America',core:4.0,reg:7.5,n:0,dens:5,cult:10,mlb:2,oth:2,trav:3,wealth:2,clim:3,grow:6,feas:3,note:'Baseball’s talent capital, with total devotion. Ticket prices against local incomes, a small old park and travel sink the fit.'},
+{id:'SDF',name:'Louisville',place:'Kentucky',region:'U.S.',core:0.78,reg:2.2,n:0,dens:3,cult:6,mlb:7,oth:5,trav:8,wealth:5,clim:6,grow:4,feas:3,note:'Slugger heritage and a strong AAA club, with Lexington in the catchment. Reds broadcasts own Kentucky.'},
+{id:'ORL',name:'Orlando',place:'Florida',region:'U.S.',core:1.5,reg:4.6,n:0,dens:3,cult:4,mlb:5,oth:6,trav:5,wealth:5,clim:3,grow:9,feas:5,note:'A huge tourist-tax pool and 70M-plus visitors a year. No affiliated pro baseball since 2003, and Florida’s two clubs already struggle.'},
+{id:'SAT',name:'San Antonio',place:'Texas',region:'U.S.',core:2.1,reg:3.0,n:0,dens:2,cult:5,mlb:5,oth:5,trav:7,wealth:4,clim:3,grow:8,feas:3,note:'Big core city, Spurs-first, lower incomes. Eighty miles from Austin; the two cannibalize each other.'},
+{id:'CCS',name:'Caracas',place:'Venezuela',region:'Caribbean & Latin America',core:2.5,reg:7,n:0,dens:5,cult:10,mlb:2,oth:3,trav:3,wealth:1,clim:7,grow:2,feas:1,note:'Mild spring-like climate and a newer 40k-seat park. Sanctions, security and instability are prohibitive.'},
+{id:'LON',name:'London',place:'England',region:'Europe',core:8.9,reg:15,n:0,dens:10,cult:2,mlb:1,oth:10,trav:2,wealth:9,clim:5,grow:5,feas:3,note:'London Series sellouts prove event demand, not 81-game demand. Cricket and football own the summer.'},
+{id:'HAV',name:'Havana',place:'Cuba',region:'Caribbean & Latin America',core:2.1,reg:3.9,n:0,dens:6,cult:10,mlb:1,oth:1,trav:5,wealth:1,clim:3,grow:1,feas:1,note:'Maybe the most devoted baseball city anywhere. The U.S. embargo makes it legally impossible today, even before the blackouts.'},
+{id:'FAT',name:'Fresno',place:'California',region:'U.S.',core:1.0,reg:2.1,n:0,dens:2,cult:6,mlb:6,oth:3,trav:6,wealth:3,clim:5,grow:5,feas:2,note:'Central Valley heat and smoke, low incomes, and a Dodgers–Giants split. Cheap land is about the only edge.'},
+{id:'OSA',name:'Osaka (Kansai)',place:'Japan',region:'Asia',core:2.75,reg:19,n:2,dens:10,cult:10,mlb:4,oth:9,trav:1,wealth:7,clim:4,grow:2,feas:2,note:'Kansai is baseball-mad, but Kyocera Dome is the Orix Buffaloes’ home, so a new club still needs its own park. The competition is the Hanshin Tigers, which is to say a religion.'},
+{id:'TPE',name:'Taiwan',place:'Northern Taiwan',region:'Asia',core:2.5,reg:9.5,n:3,dens:10,cult:9,mlb:3,oth:6,trav:1,wealth:7,clim:3,grow:2,feas:4,note:'The Taipei Dome (opened 2023) is a ready 40k venue, and as Taiwan’s only MLB club it would inherit the national market. CPBL competition and geopolitical risk.'},
+{id:'SEL',name:'Seoul',place:'South Korea',region:'Asia',core:9.4,reg:26,n:5,dens:10,cult:10,mlb:4,oth:9,trav:1,wealth:7,clim:5,grow:2,feas:2,note:'KBO is setting attendance records, and Gocheok Dome hosted MLB’s 2024 opener. Five KBO clubs already play in the region, but as Korea’s only MLB club it would inherit the national market, the way the Blue Jays have Canada.'},
+{id:'SJU',name:'San Juan',place:'Puerto Rico',region:'Caribbean & Latin America',core:0.9,reg:3.2,n:0,dens:4,cult:9,mlb:2,oth:4,trav:3,wealth:3,clim:3,grow:1,feas:3,note:'Deep baseball culture and past Expos home games. A shrinking population, low incomes, an aging 18k park and hurricane season during the pennant race.'},
+{id:'TYO',name:'Tokyo',place:'Japan',region:'Asia',core:14,reg:37,n:5,dens:10,cult:10,mlb:5,oth:9,trav:1,wealth:8,clim:4,grow:3,feas:2,note:'The best baseball market on earth, already served by five NPB clubs. Poaching NPB’s crown jewel would start a diplomatic war.'},
+{id:'AMS',name:'Amsterdam–Rotterdam',place:'Netherlands',region:'Europe',core:1.2,reg:8.4,n:0,dens:10,cult:4,mlb:1,oth:8,trav:2,wealth:9,clim:4,grow:6,feas:2,note:'Europe’s strongest baseball tradition plus the Curaçao and Aruba pipeline, inside a rich, train-linked Randstad.'},
+{id:'PTY',name:'Panama City',place:'Panama',region:'Caribbean & Latin America',core:1.2,reg:2.5,n:0,dens:5,cult:7,mlb:2,oth:4,trav:3,wealth:4,clim:3,grow:6,feas:2,note:'Real baseball culture (Carew, Rivera), a dollarized economy and a flight hub. Small and far.'},
+{id:'YYC',name:'Calgary',place:'Alberta',region:'Canada',core:1.6,reg:2.0,n:0,dens:5,cult:3,mlb:4,oth:6,trav:4,wealth:8,clim:2,grow:9,feas:2,note:'Rich and growing fast, but snow in May, a thin baseball base and long flights to most of the league.'},
+{id:'SIN',name:'Singapore',place:'Singapore',region:'Asia',core:6.0,reg:7.5,n:0,dens:10,cult:1,mlb:1,oth:3,trav:1,wealth:10,clim:2,grow:5,feas:3,note:'Money and infrastructure, almost no baseball, and the longest trip in the sport.'},
+{id:'KYO',name:'Kyoto',place:'Japan',region:'Asia',core:1.44,reg:19,n:2,dens:8,cult:9,mlb:4,oth:9,trav:1,wealth:7,clim:4,grow:2,feas:1,note:'Heritage height limits make a stadium near-impossible, and the city is shrinking. Osaka is the better Kansai play.'},
+{id:'DUB',name:'Dublin',place:'Ireland',region:'Europe',core:1.46,reg:2.5,n:0,dens:6,cult:1,mlb:1,oth:8,trav:2,wealth:8,clim:4,grow:7,feas:2,note:'Rich and English-speaking, with U.S. customs preclearance at the airport. The GAA season overlaps and the baseball base is near zero.'}
+];
+
+const TEAMS={NYY:['Yankees','AL'],BOS:['Red Sox','AL'],TOR:['Blue Jays','AL'],BAL:['Orioles','AL'],TB:['Rays','AL'],CWS:['White Sox','AL'],CLE:['Guardians','AL'],DET:['Tigers','AL'],KC:['Royals','AL'],MIN:['Twins','AL'],HOU:['Astros','AL'],TEX:['Rangers','AL'],LV:['Athletics (LV)','AL'],LAA:['Angels','AL'],SEA:['Mariners','AL'],
+NYM:['Mets','NL'],PHI:['Phillies','NL'],WSH:['Nationals','NL'],ATL:['Atlanta','NL'],MIA:['Marlins','NL'],PIT:['Pirates','NL'],CIN:['Reds','NL'],CHC:['Cubs','NL'],MIL:['Brewers','NL'],STL:['Cardinals','NL'],ARI:['D-backs','NL'],COL:['Rockies','NL'],LAD:['Dodgers','NL'],SF:['Giants','NL'],SD:['Padres','NL'],
+SLC:['Salt Lake'],RAL:['Raleigh'],NSH:['Nashville'],MEX:['Mexico City'],OAK:['Oakland'],MTL:['Montreal'],MTY:['Monterrey'],HOU2:['Houston II'],POR:['Portland'],IND:['Indianapolis'],NYC3:['Brooklyn'],LA3:['Los Angeles III'],CLT:['Charlotte'],SAC:['Sacramento'],CMH:['Columbus'],AUS:['Austin'],YVR:['Vancouver'],OMA:['Omaha'],LON:['London'],AMS:['Amsterdam'],TYO:['Tokyo'],OSA:['Osaka'],SEL:['Seoul']};
+
+const DRAFTS=[
+{id:'d32',tab:'+2',label:'32',teams:32,short:'2×4×4',layout:'2 leagues, 4 divisions of 4',
+lede:'Salt Lake City and Raleigh, the top-scoring West and East markets with no big-league club. Only two existing clubs change leagues.',
+AL:[['East',['NYY','BOS','BAL','TOR']],['Central',['CLE','DET','CWS','MIN']],['South',['HOU','TEX','KC','COL']],['West',['LAA','SEA','LV','SLC']]],
+NL:[['East',['NYM','PHI','WSH','PIT']],['South',['ATL','MIA','TB','RAL']],['Central',['CHC','MIL','STL','CIN']],['West',['LAD','SF','SD','ARI']]],
+notes:['Raleigh, Nashville, Salt Lake City and Charlotte finish within 0.12 of each other, which is a tie at this precision. Nashville is the reported MLB favorite and drops straight into Raleigh’s NL South slot; Portland would take Salt Lake’s AL West slot next to Seattle.',
+'The Rays move to the NL to pair with Miami. The Rockies move to the AL, giving the Texas clubs and the Royals a Plains-and-Rockies division.',
+'A Beltway variant swaps the Orioles and Pirates: Baltimore joins Washington in the NL East and Pittsburgh joins the AL East. Four moves instead of two.',
+'Playoffs: today’s 12-team format works unchanged, with four division winners and two wild cards per league.']},
+{id:'d36',tab:'+6',label:'36',teams:36,short:'2×3×6',layout:'2 leagues, 3 divisions of 6',
+lede:'Add Nashville, Mexico City, Oakland and Montreal. Six-team divisions satisfy every alignment rule at once, including the Beltway and the Reds–Guardians–Pirates trio.',
+AL:[['East',['NYY','BOS','TOR','MTL','TB','MIA']],['Central',['CLE','CIN','PIT','DET','CWS','MIN']],['West',['HOU','TEX','LAA','LV','OAK','SEA']]],
+NL:[['East',['NYM','PHI','BAL','WSH','ATL','RAL']],['Central',['CHC','MIL','STL','KC','NSH','COL']],['West',['LAD','SF','SD','ARI','SLC','MEX']]],
+notes:['Monterrey (5.50) edges Montreal (5.38). Montreal gets the nod for East–West balance and to stagger the Mexico bets. Charlotte (5.60) waits until 48 clubs, since the Carolinas may struggle to support two teams at once.',
+'AL East is the snowbird division: the Northeast clubs plus both Florida teams, whose parks fill with transplants from those cities.',
+'Oakland lands in the same division as the Athletics it lost. Mexico City joins the Dodgers, who have the biggest following in Mexico.',
+'Playoffs: exactly today’s format, with three division winners and three wild cards per league.']},
+{id:'d40a',tab:'+10',label:'40 (4×5)',teams:40,short:'2×4×5',layout:'2 leagues, 4 divisions of 5',
+lede:'Add Monterrey, Houston II, Portland and Indianapolis. The 5×4 draft uses the same ten new clubs for a direct comparison of the layouts.',
+AL:[['East',['NYY','BOS','TOR','MTL','DET']],['Central',['CLE','CIN','PIT','CWS','MIN']],['South',['HOU','TEX','MTY','KC','LV']],['West',['SEA','POR','OAK','LAA','SLC']]],
+NL:[['East',['NYM','PHI','BAL','WSH','RAL']],['South',['ATL','MIA','TB','NSH','HOU2']],['Central',['CHC','MIL','STL','IND','COL']],['West',['LAD','SF','SD','ARI','MEX']]],
+notes:['Sacramento (5.15) outscored Portland (5.03). The model can’t see that Sacramento and Oakland would split the same pool of orphaned A’s fans; Portland adds a Cascadia rivalry with Seattle.',
+'The stretches are Las Vegas in the AL South and Colorado in the NL Central.',
+'Playoffs: fits today’s 12-team format, with four division winners and two wild cards per league.']},
+{id:'d40b',tab:'+10',label:'40 (5×4)',teams:40,short:'2×5×4',layout:'2 leagues, 5 divisions of 4',
+lede:'The same forty clubs in ten four-team pods. Tighter geography and more rivalry per game; the stronger of the two layouts.',
+AL:[['East',['NYY','BOS','TOR','MTL']],['North',['DET','CLE','CIN','PIT']],['Central',['CWS','MIN','KC','IND']],['South',['HOU','TEX','MTY','LV']],['West',['SEA','POR','OAK','LAA']]],
+NL:[['East',['NYM','PHI','BAL','WSH']],['South',['ATL','MIA','TB','RAL']],['Central',['CHC','MIL','STL','NSH']],['Southwest',['HOU2','MEX','ARI','COL']],['West',['LAD','SF','SD','SLC']]],
+notes:['Every division spans about two time zones or fewer. The NL Southwest is the borderlands pod.',
+'Ten division winners make titles cheap in a 12-team playoff. Pair this layout with a 16-team field: 16 of 40 is the same 40% share that reaches the playoffs today.']},
+{id:'d48',tab:'+18',label:'48',teams:48,short:'2×4×6',layout:'2 leagues, 4 divisions of 6',
+lede:'The model’s top 18, straight down the list: Brooklyn, a third LA club, Charlotte, Sacramento, Columbus, Austin, Vancouver and Omaha join the forty.',
+AL:[['East',['NYY','BOS','TOR','MTL','TB','MIA']],['North',['NYC3','PIT','CLE','CIN','CMH','DET']],['Heartland',['CWS','MIN','IND','OMA','HOU','TEX']],['West',['SEA','POR','YVR','OAK','LAA','LV']]],
+NL:[['East',['NYM','PHI','BAL','WSH','RAL','CLT']],['Central',['CHC','MIL','STL','KC','NSH','ATL']],['Southwest',['LA3','ARI','MEX','MTY','HOU2','AUS']],['West',['LAD','SF','SD','SAC','SLC','COL']]],
+notes:['Keeping same-city clubs in different leagues is impossible for a third New York or LA club when there are only two leagues. The relaxed version used here: no two same-city clubs in one division.',
+'AL North puts Brooklyn with Pittsburgh, Cleveland, Cincinnati, Columbus and Detroit: all old baseball towns, all in one time zone, all short flights apart.',
+'Atlanta goes to the NL Central. It spent 1969–93 in the NL West, so this is an upgrade.',
+'First club out: Santo Domingo (4.51), an elite market score dragged down by travel, incomes and venue. Swapping it in for Omaha would give the Caribbean a club.',
+'Playoffs: four division winners and four wild cards per league.']},
+{id:'d50',tab:'+20',label:'50',teams:50,short:'2×5×5',layout:'2 leagues, 5 divisions of 5',
+lede:'A global hub model: London and Amsterdam share Yankee Stadium and Citi Field; Tokyo and Seoul share the new parks in Portland and Sacramento.',
+AL:[['East',['NYY','BOS','TOR','MTL','LON']],['North',['CLE','CIN','PIT','DET','CMH']],['Central',['CWS','MIN','IND','COL','SLC']],['Southwest',['HOU','TEX','MTY','LAA','LV']],['Pacific',['SEA','POR','YVR','OAK','TYO']]],
+NL:[['East',['NYM','PHI','BAL','WSH','AMS']],['South',['ATL','MIA','TB','RAL','CLT']],['Central',['CHC','MIL','STL','NSH','KC']],['Southwest',['HOU2','AUS','MEX','ARI','LA3']],['West',['LAD','SF','SD','SAC','SEL']]],
+notes:['This overrides the model on purpose. No overseas city scores into the top 20; the pure-model 50 is the 48-club set plus Santo Domingo and Louisville or Orlando.',
+'Seoul replaces Kyoto. As Korea’s only MLB club it gets the whole national market, where a second Japanese club would split Japan with Tokyo and the Dodgers. Amsterdam replaces Dublin for its real baseball culture; Dublin, with U.S. customs preclearance at its airport, is the best alternate.','The model can’t separate the Asian candidates: Taiwan, Seoul, Tokyo and Osaka land within 0.30 of each other, so the pairing is a judgment call about national markets. Taiwan, with a ready 40k dome, is the next alternate.',
+'Hub schedule: each overseas club plays about half its home games abroad in two or three long homestands and the rest in its host park while the host is on the road. Visitors make one Europe or Asia swing with a series in each city, one intraleague and one interleague.',
+'About 13 visiting series a year in each overseas city means a typical club makes a given swing every three or four years; division rivals go more often.',
+'Brooklyn and Omaha drop out of the 48-club set. London and Amsterdam’s New York dates are the global version of a third New York club.',
+'A 7 pm first pitch in Tokyo is 6 am in New York: good for growing the game in Asia, rough for U.S. television.',
+'Playoffs: five division winners and three wild cards per league.']}
+];
+
+const RULES=[
+{label:'Red Sox and Yankees share a division',type:'div',t:['BOS','NYY']},
+{label:'Dodgers and Giants share a division',type:'div',t:['LAD','SF']},
+{label:'Dodgers and Padres share a division',type:'div',t:['LAD','SD']},
+{label:'Cubs, Brewers and Cardinals share a division',type:'div',t:['CHC','MIL','STL']},
+{label:'Mets and Phillies share a division',type:'div',t:['NYM','PHI']},
+{label:'Astros and Rangers share a division',type:'div',t:['HOU','TEX']},
+{label:'Marlins and Rays in one league',type:'league',t:['MIA','TB']},
+{label:'Portland and Seattle share a division',type:'div',t:['POR','SEA']},
+{label:'Same-city clubs split up',type:'city'},
+{label:'Montreal apart from the Nationals',type:'apart',t:['MTL','WSH']},
+{soft:true,label:'Orioles and Nationals share a division (optional)',type:'div',t:['BAL','WSH']},
+{soft:true,label:'Reds, Guardians and Pirates share a division (optional)',type:'div',t:['CIN','CLE','PIT']},
+{soft:true,label:'Cardinals and Royals share a division (optional)',type:'div',t:['STL','KC']}
+];
+const CITY_GROUPS=[['NYY','NYM','NYC3'],['LAD','LAA','LA3'],['CHC','CWS'],['SF','OAK'],['HOU','HOU2']];
+
+const WDEF=[['reg','Region population','market'],['core','Core population','market'],['dens','Density & transit','market'],['cult','Baseball culture','market'],['unc','Unclaimed fandom','market'],['cal','Open sports calendar','market'],['wealth','Wealth','market'],['grow','Growth','market'],['trav','Travel','fit'],['clim','Climate','fit'],['feas','Feasibility','fit']];
+const DEFAULT_W={reg:3,core:1.5,dens:1,cult:2,unc:1.5,cal:1,wealth:1.5,grow:1,trav:2,clim:1,feas:2};
+
+function clamp(x){return Math.max(0,Math.min(10,x));}
+function scoreRow(r,w){
+  const sReg=clamp(10*Math.log(r.reg/(r.n+1))/Math.log(30));
+  const sCore=clamp(10*(Math.log(r.core)-Math.log(0.5))/(Math.log(10)-Math.log(0.5)));
+  const unc=r.cult*(11-r.mlb)/10, cal=11-r.oth;
+  const mw=w.reg+w.core+w.dens+w.cult+w.unc+w.cal+w.wealth+w.grow, fw=w.trav+w.clim+w.feas;
+  const market=mw?(w.reg*sReg+w.core*sCore+w.dens*r.dens+w.cult*r.cult+w.unc*unc+w.cal*cal+w.wealth*r.wealth+w.grow*r.grow)/mw:0;
+  const fit=fw?(w.trav*r.trav+w.clim*r.clim+w.feas*r.feas)/fw:0;
+  let overall=Math.sqrt(market*fit);
+  if(!fw) overall=market; if(!mw) overall=fit;
+  return {market,fit,overall,unc,cal};
+}
+const DS={}; DATA.forEach(r=>{DS[r.id]=scoreRow(r,DEFAULT_W).overall;});
+
+function locateAll(d){const m={};['AL','NL'].forEach(lg=>d[lg].forEach(([dn,ts],i)=>ts.forEach(t=>{m[t]={lg:lg,div:lg+i,dn:dn};})));return m;}
+function checkRule(rule,m){
+  if(rule.type==='city'){
+    let st='ok';
+    CITY_GROUPS.forEach(g=>{
+      const p=g.filter(t=>m[t]); if(p.length<2) return;
+      if(p.length===2){ if(m[p[0]].lg===m[p[1]].lg) st='bad'; }
+      else { const divs=new Set(p.map(t=>m[t].div)), lgs=new Set(p.map(t=>m[t].lg));
+        if(divs.size<p.length||lgs.size<2) st='bad'; else if(st==='ok') st='part'; }
+    });
+    return st;
+  }
+  const p=rule.t.filter(t=>m[t]); if(p.length<rule.t.length) return 'na';
+  if(rule.type==='div') return new Set(p.map(t=>m[t].div)).size===1?'ok':'bad';
+  if(rule.type==='league') return new Set(p.map(t=>m[t].lg)).size===1?'ok':'bad';
+  if(rule.type==='apart'){const a=m[p[0]],b=m[p[1]]; if(a.div===b.div) return 'bad'; return a.lg===b.lg?'part':'ok';}
+  return 'na';
+}
+
+if(typeof document!=='undefined'){(function(){
+const $=s=>document.querySelector(s);
+const COLS=[
+{key:'name',label:'City',first:1},
+{key:'overall',label:'Score',hint:'0–10',first:-1,cls:'score',fmt:v=>v.toFixed(2)},
+{key:'market',label:'Market',hint:'demand',first:-1,fmt:v=>v.toFixed(1)},
+{key:'fit',label:'Fit',hint:'logistics',first:-1,fmt:v=>v.toFixed(1)},
+{key:'core',label:'Core pop',hint:'millions',first:-1,fmt:pop},
+{key:'reg',label:'Region pop',hint:'millions',first:-1,fmt:pop},
+{key:'n',label:'Clubs there',hint:'top-level',first:1},
+{key:'dens',label:'Density',hint:'and transit',first:-1,heat:1},
+{key:'cult',label:'Baseball',hint:'culture',first:-1,heat:1},
+{key:'mlb',label:'MLB capture',hint:'lower is better',first:1,heat:-1},
+{key:'oth',label:'Other sports',hint:'lower is better',first:1,heat:-1},
+{key:'trav',label:'Travel',first:-1,heat:1},
+{key:'wealth',label:'Wealth',first:-1,heat:1},
+{key:'clim',label:'Climate',first:-1,heat:1},
+{key:'grow',label:'Growth',first:-1,heat:1},
+{key:'feas',label:'Feasibility',first:-1,heat:1}
+];
+function pop(v){return v>=10?String(Math.round(v)):v.toFixed(v<1?2:1).replace(/0$/,'');}
+function loadW(){try{const s=JSON.parse(localStorage.getItem('mlbx-weights')||'null'); if(s&&typeof s==='object'){const w=Object.assign({},DEFAULT_W); Object.keys(w).forEach(k=>{if(typeof s[k]==='number') w[k]=s[k];}); return w;}}catch(e){} return Object.assign({},DEFAULT_W);}
+function saveW(){try{localStorage.setItem('mlbx-weights',JSON.stringify(state.w));}catch(e){}}
+const state={w:loadW(),tier:'all',region:'all',sort:{key:'overall',dir:-1},open:new Set(),draft:'d32'};
+
+function renderWeights(){
+  const g={market:[],fit:[]};
+  WDEF.forEach(([k,label,grp])=>g[grp].push(`<label class="wrow"><span>${label}</span><input type="range" min="0" max="5" step="0.5" value="${state.w[k]}" data-w="${k}"><output id="o-${k}">${state.w[k]}</output></label>`));
+  $('#wgrid').innerHTML=`<div class="wgroup"><h3>Market</h3>${g.market.join('')}</div><div class="wgroup"><h3>Fit</h3>${g.fit.join('')}<p class="fine">Weights run 0–5. The score is the geometric mean of market and fit, so zeroing a whole side leaves the other.</p><button type="button" class="btn" id="wreset">Reset weights</button></div>`;
+}
+$('#wgrid').addEventListener('input',e=>{const k=e.target.dataset.w; if(!k) return; state.w[k]=parseFloat(e.target.value); $('#o-'+k).textContent=state.w[k]; saveW(); renderTable();});
+$('#wgrid').addEventListener('click',e=>{if(e.target.id!=='wreset') return; state.w=Object.assign({},DEFAULT_W); saveW(); renderWeights(); renderTable();});
+
+function renderTable(){
+  const rows=DATA.map(r=>Object.assign({},r,scoreRow(r,state.w)));
+  [...rows].sort((a,b)=>b.overall-a.overall).forEach((r,i)=>{r.rank=i+1;});
+  let shown=rows.filter(r=>(state.region==='all'||r.region===state.region));
+  const k=state.sort.key,dir=state.sort.dir;
+  shown.sort((a,b)=>k==='name'?dir*a.name.localeCompare(b.name):(dir*(a[k]-b[k])||a.rank-b.rank));
+  $('#tbl thead').innerHTML='<tr>'+COLS.map(c=>{const act=k===c.key; const aria=act?(dir>0?'ascending':'descending'):'none';
+    return `<th scope="col" aria-sort="${aria}"><button type="button" data-k="${c.key}">${c.label}${act?(dir>0?' ▲':' ▼'):''}<span class="hint">${c.hint||'&nbsp;'}</span></button></th>`;}).join('')+'</tr>';
+  $('#tbl tbody').innerHTML=shown.map(r=>{
+    const open=state.open.has(r.id);
+    let html='<tr>'+COLS.map(c=>{
+      if(c.key==='name') return `<th scope="row"><button type="button" class="city" data-id="${r.id}" aria-expanded="${open}"><span class="rk">${r.rank}</span><span class="nm">${r.name}</span><span class="pl">${r.place}</span></button></th>`;
+      const v=r[c.key]; let st='';
+      if(c.heat){const a=(c.heat>0?v:11-v)/10*0.42; st=` style="background:rgba(var(--heat),${a.toFixed(3)})"`;}
+      return `<td class="${c.cls||''}"${st}>${c.fmt?c.fmt(v):v}</td>`;
+    }).join('')+'</tr>';
+    if(open){const eff=r.reg/(r.n+1);
+      html+=`<tr class="detail"><td colspan="${COLS.length}"><div><p>${r.note}</p><p class="fine">Effective region ${pop(eff)}M${r.n?`, split ${r.n+1} ways`:''}. Unclaimed fandom ${r.unc.toFixed(1)}. Open calendar ${r.cal}.</p></div></td></tr>`;}
+    return html;
+  }).join('');
+}
+$('#tbl thead').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k, c=COLS.find(x=>x.key===k);
+  state.sort=state.sort.key===k?{key:k,dir:-state.sort.dir}:{key:k,dir:c.first}; renderTable();});
+$('#tbl tbody').addEventListener('click',e=>{const b=e.target.closest('.city'); if(!b) return; const id=b.dataset.id;
+  if(state.open.has(id)) state.open.delete(id); else state.open.add(id); renderTable();});
+$('#region').addEventListener('change',e=>{state.region=e.target.value; renderTable();});
+
+function teamSlat(c,m){const [nm,orig]=TEAMS[c];
+  if(!orig) return `<span class="team new">${nm}</span>`;
+  if(orig!==m[c].lg) return `<span class="team moved">${nm}<small>from ${orig}</small></span>`;
+  return `<span class="team">${nm}</span>`;}
+const MARK={ok:'✓',part:'~',bad:'✗',na:'–'};
+function renderDraft(){
+  const d=DRAFTS.find(x=>x.id===state.draft), m=locateAll(d);
+  const picks=Object.keys(m).filter(c=>!TEAMS[c][1]).sort((a,b)=>(DS[b]||0)-(DS[a]||0));
+  const moves=Object.keys(m).filter(c=>TEAMS[c][1]&&TEAMS[c][1]!==m[c].lg);
+  const league=lg=>`<div class="league"><h4>${lg==='AL'?'American League':'National League'}</h4><div class="divgrid">${d[lg].map(([dn,ts])=>`<div class="divcard"><h5>${dn}</h5>${ts.map(t=>teamSlat(t,m)).join('')}</div>`).join('')}</div></div>`;
+  const rules=()=>RULES.map(r=>{const s=checkRule(r,m);
+    const extra=(r.type==='city'&&s==='part')?' <span class="fine">(relaxed for three-club cities: no two in one division)</span>':'';
+    const lab=s==='na'?`${r.label} <span class="fine">(not in this draft)</span>`:r.label+extra;
+    return `<li class="${r.soft&&s==='bad'?'soft':''}"><span class="mk ${s}">${MARK[s]}</span><span class="lab">${lab}</span></li>`;}).join('');
+  $('#draft').innerHTML=`<div class="dhead"><h3>${d.teams} clubs</h3><p class="layout">${d.layout}</p><p class="lede">${d.lede}</p>
+    <div class="picks">${picks.map(c=>`<span class="pick">${TEAMS[c][0]}<small>${DS[c].toFixed(2)}</small></span>`).join('')}</div>
+    <p class="moves"><b>Changing leagues:</b> ${moves.length?moves.map(c=>`${TEAMS[c][0]} to the ${m[c].lg}`).join(', '):'none'}.</p></div>
+    <div class="leagues">${league('AL')}${league('NL')}</div>
+    <div class="legend"><span><i style="background:var(--pole)"></i>New club</span><span><i style="background:var(--deep);box-shadow:inset 5px 0 0 var(--moved)"></i>Changed leagues</span></div>
+    <h4 style="font:800 1.3rem var(--display);margin:22px 0 4px">Rule check</h4><ul class="checks cols2" style="margin-top:0">${rules()}</ul>
+    <h4 style="font:800 1.3rem var(--display);margin:22px 0 2px">Notes</h4><ul class="notes">${d.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`;
+}
+function renderNav(){
+  $('#ls').innerHTML=$('#ls').querySelector('.ls-labels').outerHTML+DRAFTS.map(d=>`<button type="button" class="ls-col" data-d="${d.id}" aria-current="${d.id===state.draft}" aria-label="${d.teams} clubs, ${d.layout}"><span>${d.tab}</span><span>${d.teams}</span><span>${d.short}</span></button>`).join('');
+  $('#tabs').innerHTML=DRAFTS.map(d=>`<button type="button" role="tab" data-d="${d.id}" aria-selected="${d.id===state.draft}">${d.label}</button>`).join('');
+}
+function selectDraft(id,scroll){state.draft=id; renderNav(); renderDraft(); if(scroll) $('#drafts').scrollIntoView({behavior:'smooth',block:'start'});}
+$('#ls').addEventListener('click',e=>{const b=e.target.closest('.ls-col'); if(b) selectDraft(b.dataset.d,true);});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) selectDraft(b.dataset.d,false);});
+
+renderWeights(); renderTable(); selectDraft('d32',false);
+})();}
+</script>
+</body>
+</html>
