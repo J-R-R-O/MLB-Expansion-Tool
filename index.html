@@ -357,7 +357,7 @@ const COLS=[
 {key:'grow',label:'Growth',first:-1,heat:1},
 {key:'feas',label:'Feasibility',hint:'before roof cost',first:-1,heat:1}
 ];
-function pop(v){return v>=10?String(Math.round(v)):v.toFixed(v<1?2:1).replace(/0$/,'');}
+function pop(v){return v>=10?String(Math.round(v)):v.toFixed(v<1?2:1).replace(/\.?0$/,'');}
 function loadW(){try{const s=JSON.parse(localStorage.getItem('mlbx-weights-v2')||'null'); if(s&&typeof s==='object'){const w=Object.assign({},DEFAULT_W); Object.keys(w).forEach(k=>{if(typeof s[k]==='number') w[k]=s[k];}); return w;}}catch(e){} return Object.assign({},DEFAULT_W);}
 function saveW(){try{localStorage.setItem('mlbx-weights-v2',JSON.stringify(state.w));}catch(e){}}
 const state={w:loadW(),tier:'all',region:'all',sort:{key:'overall',dir:-1},open:new Set(),draft:'d32'};
